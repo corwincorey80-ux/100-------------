@@ -1,12 +1,24 @@
 from __future__ import annotations
 
+import os
 import aiosqlite
 from dataclasses import dataclass
 from datetime import date
 from enum import Enum
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "bot.db"
+
+def _data_dir() -> Path:
+    """Локально — папка data в проекте; на Amvera — постоянное хранилище /data."""
+    if env_dir := os.getenv("DATA_DIR"):
+        return Path(env_dir)
+    amvera_storage = Path("/data")
+    if amvera_storage.is_dir():
+        return amvera_storage
+    return Path(__file__).resolve().parent.parent / "data"
+
+
+DB_PATH = _data_dir() / "bot.db"
 
 
 class UserStatus(str, Enum):
